@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 Extrato - Sistema Bancário</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            padding: 15px 0;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            transition: background 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            margin-bottom: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        /* Formulário de Consulta */
+        .consulta-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        label.required::after {
+            content: " *";
+            color: #dc3545;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Informações da Conta */
+        .conta-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .saldo-atual {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .detalhes-conta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        .detalhe-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+        }
+
+        /* Lista de Transações */
+        .transacoes-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .transacao-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .transacao-item.saida {
+            border-left-color: #dc3545;
+        }
+
+        .transacao-item.alto-valor {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .transacao-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .transacao-tipo {
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .tipo-entrada {
+            background: #28a745;
+        }
+
+        .tipo-saida {
+            background: #dc3545;
+        }
+
+        .transacao-valor {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .valor-alto {
+            color: #dc3545;
+            font-size: 1.3rem;
+        }
+
+        .transacao-detalhes {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .transacao-data {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .transacao-descricao {
+            margin: 5px 0;
+        }
+
+        .transacao-contas {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Filtros */
+        .filtros {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filtro-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filtro-btn.active {
+            background: #667eea;
+        }
+
+        .filtro-btn:hover {
+            background: #5a6268;
+        }
+
+        /* Loading e Estados */
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            padding: 20px;
+            display: none;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .detalhes-conta {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .saldo-atual {
+                font-size: 1.7rem;
+            }
+            
+            .filtros {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar personalizada */
+        .transacoes-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .transacoes-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .transacoes-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .transacoes-list::-webkit-scrollbar-thumb:hover {
+            background: #5a6fd8;
+        }
+
+        /* Badge para transações de alto valor */
+        .badge-alto-valor {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.5; }
+        }
+
+        /* Estatísticas Rápidas */
+        .estatisticas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .estatistica-item {
+            background: #e9ecef;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .estatistica-valor {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .estatistica-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Extrato Bancário</h1>
+            <p>Consulte suas transações de forma rápida e fácil</p>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">🏠 Transferências</a>
+                <a href="cadastro.html" class="nav-link">📝 Cadastrar</a>
+                <a href="extrato.html" class="nav-link">📱 Extrato</a>
+            </div>
+        </div>
+
+        <!-- Card de Consulta -->
+        <div class="card">
+            <h2>🔍 Consultar Extrato</h2>
+            <form class="consulta-form" id="consultaForm">
+                <div class="form-group">
+                    <label for="numeroConta" class="required">Número da Conta</label>
+                    <input type="text" id="numeroConta" required placeholder="Ex: 12345">
+                    <div class="validation-error" id="numeroContaError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cpf" class="required">CPF do Titular</label>
+                    <input type="text" id="cpf" required placeholder="000.000.000-00" maxlength="14">
+                    <div class="validation-error" id="cpfError"></div>
+                </div>
+
+                <button type="submit" id="consultarBtn">📊 Consultar Extrato</button>
+            </form>
+
+            <div class="loading" id="loading">
+                🔄 Carregando extrato...
+            </div>
+
+            <div class="result success" id="successResult"></div>
+            <div class="result error" id="errorResult"></div>
+        </div>
+
+        <!-- Informações da Conta -->
+        <div class="conta-info" id="contaInfo" style="display: none;">
+            <div style="text-align: center;">
+                <div style="font-size: 0.9rem; opacity: 0.9;">Saldo Atual</div>
+                <div class="saldo-atual" id="saldoAtual">R$ 0,00</div>
+                <div style="font-size: 0.9rem; opacity: 0.9;" id="nomeTitular">Titular</div>
+            </div>
+            <div class="detalhes-conta">
+                <div class="detalhe-item">
+                    <div style="font-size: 0.8rem; opacity: 0.8;">Conta</div>
+                    <div style="font-weight: bold;" id="numeroContaDisplay">-</div>
+                </div>
+                <div class="detalhe-item">
+                    <div style="font-size: 0.8rem; opacity: 0.8;">CPF</div>
+                    <div style="font-weight: bold;" id="cpfDisplay">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estatísticas Rápidas -->
+        <div class="estatisticas" id="estatisticas" style="display: none;">
+            <div class="estatistica-item">
+                <div class="estatistica-valor" id="totalEntradas">R$ 0</div>
+                <div class="estatistica-label">Entradas</div>
+            </div>
+            <div class="estatistica-item">
+                <div class="estatistica-valor" id="totalSaidas">R$ 0</div>
+                <div class="estatistica-label">Saídas</div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filtros" id="filtros" style="display: none;">
+            <button class="filtro-btn active" data-filtro="todas">Todas</button>
+            <button class="filtro-btn" data-filtro="entradas">Entradas</button>
+            <button class="filtro-btn" data-filtro="saidas">Saídas</button>
+            <button class="filtro-btn" data-filtro="alto-valor">Alto Valor</button>
+        </div>
+
+        <!-- Lista de Transações -->
+        <div class="card" id="transacoesCard" style="display: none;">
+            <h2>📋 Últimas Transações</h2>
+            <div class="transacoes-list" id="transacoesList">
+                <!-- Transações serão inseridas aqui via JavaScript -->
+            </div>
+        </div>
+
+      
+        <div class="card" id="semTransacoes" style="display: none; text-align: center;">
+            <h2>📭 Nenhuma Transação</h2>
+            <p style="color: #666; margin-top: 10px;">
+                Não foram encontradas transações para esta conta.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        let transacoesAtuais = [];
+        let filtroAtual = 'todas';
+
+      
+        function formatarCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        }
+
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor);
+        }
+
+        function formatarData(dataString) {
+            const data = new Date(dataString);
+            return data.toLocaleDateString('pt-BR') + ' ' + data.toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+     
+        function validarCPF(cpf) {
+            if (!cpf) return { valido: false, mensagem: 'CPF é obrigatório' };
+            
+            cpf = cpf.replace(/\D/g, '');
+            
+            if (cpf.length !== 11) {
+                return { valido: false, mensagem: 'CPF deve ter 11 dígitos' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+        function validarNumeroConta(numeroConta) {
+            if (!numeroConta) return { valido: false, mensagem: 'Número da conta é obrigatório' };
+            
+            if (!/^\d+$/.test(numeroConta)) {
+                return { valido: false, mensagem: 'Número da conta deve conter apenas números' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+     
+        async function consultarExtrato(event) {
+            if (event) event.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const successResult = document.getElementById('successResult');
+            const errorResult = document.getElementById('errorResult');
+            const consultarBtn = document.getElementById('consultarBtn');
+            
+           
+            document.querySelectorAll('.validation-error').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+      
+            const formData = {
+                numeroConta: document.getElementById('numeroConta').value,
+                cpf: document.getElementById('cpf').value
+            };
+            
+      
+            const validacaoCPF = validarCPF(formData.cpf);
+            const validacaoNumeroConta = validarNumeroConta(formData.numeroConta);
+            
+            let temErro = false;
+            
+            if (!validacaoNumeroConta.valido) {
+                document.getElementById('numeroContaError').textContent = validacaoNumeroConta.mensagem;
+                document.getElementById('numeroContaError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (!validacaoCPF.valido) {
+                document.getElementById('cpfError').textContent = validacaoCPF.mensagem;
+                document.getElementById('cpfError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (temErro) {
+                return;
+            }
+            
+         
+            loading.style.display = 'block';
+            successResult.style.display = 'none';
+            errorResult.style.display = 'none';
+            consultarBtn.disabled = true;
+            
+            try {
+            
+                const responseConta = await fetch(`${API_BASE}/accounts`);
+                const contas = await responseConta.json();
+                
+                const conta = contas.find(c => 
+                    c.account_number === formData.numeroConta && 
+                    c.cpf === formatarCPF(formData.cpf)
+                );
+                
+                if (!conta) {
+                    throw new Error('Conta não encontrada ou CPF incorreto');
+                }
+                
+                
+                const responseTransacoes = await fetch(`${API_BASE}/api/transferencias`);
+                const dataTransacoes = await responseTransacoes.json();
+                
+                if (!dataTransacoes.success) {
+                    throw new Error('Erro ao buscar transações');
+                }
+                
+                
+                const transacoesConta = dataTransacoes.transactions.filter(t => 
+                    t.from_account === formData.numeroConta || 
+                    t.to_account === formData.numeroConta
+                );
+                
+                
+                transacoesConta.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                
+                transacoesAtuais = transacoesConta;
+                
+             
+                atualizarInformacoesConta(conta);
+                atualizarEstatisticas(transacoesConta);
+                aplicarFiltro('todas');
+                
+              
+                document.getElementById('contaInfo').style.display = 'block';
+                document.getElementById('filtros').style.display = 'grid';
+                
+                if (transacoesConta.length > 0) {
+                    document.getElementById('transacoesCard').style.display = 'block';
+                    document.getElementById('semTransacoes').style.display = 'none';
+                } else {
+                    document.getElementById('transacoesCard').style.display = 'none';
+                    document.getElementById('semTransacoes').style.display = 'block';
+                }
+                
+                successResult.innerHTML = `<strong>✅ Extrato carregado com sucesso!</strong>`;
+                successResult.style.display = 'block';
+                
+            } catch (error) {
+                errorResult.innerHTML = `<strong>❌ Erro:</strong> ${error.message}`;
+                errorResult.style.display = 'block';
+                
+               
+                document.getElementById('contaInfo').style.display = 'none';
+                document.getElementById('transacoesCard').style.display = 'none';
+                document.getElementById('semTransacoes').style.display = 'none';
+                document.getElementById('filtros').style.display = 'none';
+                document.getElementById('estatisticas').style.display = 'none';
+            } finally {
+                loading.style.display = 'none';
+                consultarBtn.disabled = false;
+            }
+        }
+
+        function atualizarInformacoesConta(conta) {
+            document.getElementById('saldoAtual').textContent = formatarMoeda(parseFloat(conta.balance));
+            document.getElementById('nomeTitular').textContent = conta.user_name;
+            document.getElementById('numeroContaDisplay').textContent = conta.account_number;
+            document.getElementById('cpfDisplay').textContent = conta.cpf || 'Não informado';
+        }
+
+        function atualizarEstatisticas(transacoes) {
+            const totalEntradas = transacoes
+                .filter(t => t.to_account === document.getElementById('numeroConta').value)
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            
+            const totalSaidas = transacoes
+                .filter(t => t.from_account === document.getElementById('numeroConta').value)
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            
+            document.getElementById('totalEntradas').textContent = formatarMoeda(totalEntradas);
+            document.getElementById('totalSaidas').textContent = formatarMoeda(totalSaidas);
+            document.getElementById('estatisticas').style.display = 'grid';
+        }
+
+        function aplicarFiltro(filtro) {
+            filtroAtual = filtro;
+            
+           
+            document.querySelectorAll('.filtro-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-filtro="${filtro}"]`).classList.add('active');
+            
+            let transacoesFiltradas = [...transacoesAtuais];
+            
+            switch (filtro) {
+                case 'entradas':
+                    transacoesFiltradas = transacoesFiltradas.filter(t => 
+                        t.to_account === document.getElementById('numeroConta').value
+                    );
+                    break;
+                case 'saidas':
+                    transacoesFiltradas = transacoesFiltradas.filter(t => 
+                        t.from_account === document.getElementById('numeroConta').value
+                    );
+                    break;
+                case 'alto-valor':
+                    transacoesFiltradas = transacoesFiltradas.filter(t => 
+                        parseFloat(t.amount) > 5000
+                    );
+                    break;
+            }
+            
+            renderizarTransacoes(transacoesFiltradas);
+        }
+
+        function renderizarTransacoes(transacoes) {
+            const transacoesList = document.getElementById('transacoesList');
+            const numeroConta = document.getElementById('numeroConta').value;
+            
+            if (transacoes.length === 0) {
+                transacoesList.innerHTML = `
+                    <div style="text-align: center; color: #666; padding: 20px;">
+                        Nenhuma transação encontrada para o filtro selecionado.
+                    </div>
+                `;
+                return;
+            }
+            
+            transacoesList.innerHTML = transacoes.map(transacao => {
+                const isEntrada = transacao.to_account === numeroConta;
+                const isSaida = transacao.from_account === numeroConta;
+                const valor = parseFloat(transacao.amount);
+                const isAltoValor = valor > 5000;
+                
+                return `
+                    <div class="transacao-item ${isSaida ? 'saida' : ''} ${isAltoValor ? 'alto-valor' : ''}">
+                        ${isAltoValor ? '<div class="badge-alto-valor">ALTO VALOR</div>' : ''}
+                        <div class="transacao-header">
+                            <span class="transacao-tipo ${isEntrada ? 'tipo-entrada' : 'tipo-saida'}">
+                                ${isEntrada ? 'ENTRADA' : 'SAÍDA'}
+                            </span>
+                            <div class="transacao-valor ${isAltoValor ? 'valor-alto' : ''}">
+                                ${isEntrada ? '+' : '-'} ${formatarMoeda(valor)}
+                            </div>
+                        </div>
+                        <div class="transacao-detalhes">
+                            <div class="transacao-data">
+                                ${formatarData(transacao.created_at)}
+                            </div>
+                            <div class="transacao-descricao">
+                                ${transacao.description || 'Transferência'}
+                            </div>
+                            <div class="transacao-contas">
+                                <div>
+                                    <strong>De:</strong> ${transacao.from_account}
+                                    ${transacao.nome_remetente ? ` (${transacao.nome_remetente})` : ''}
+                                </div>
+                                <div>
+                                    <strong>Para:</strong> ${transacao.to_account}
+                                </div>
+                            </div>
+                            <div style="margin-top: 8px; font-size: 0.8rem; color: #888;">
+                                Código: ${transacao.unique_code} | 
+                                Status: <span style="color: ${transacao.status === 'COMPLETED' ? 'green' : 'orange'}">${transacao.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+       
+        document.getElementById('consultaForm').addEventListener('submit', consultarExtrato);
+
+    
+        document.getElementById('cpf').addEventListener('input', function(e) {
+            this.value = formatarCPF(this.value);
+        });
+
+       
+        document.querySelectorAll('.filtro-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                aplicarFiltro(this.dataset.filtro);
+            });
+        });
+
+        
+        async function carregarContasDisponiveis() {
+            try {
+                const response = await fetch(`${API_BASE}/accounts`);
+                const contas = await response.json();
+                
+               
+                console.log('Contas disponíveis:', contas);
+                
+            } catch (error) {
+                console.error('Erro ao carregar contas:', error);
+            }
+        }
+
+        
+        carregarContasDisponiveis();
+
+        
+        setInterval(() => {
+            if (transacoesAtuais.length > 0) {
+                consultarExtrato();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

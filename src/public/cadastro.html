@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 Cadastro de Conta - Sistema Bancário</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            transition: background 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .cadastro-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        label.required::after {
+            content: " *";
+            color: #dc3545;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            padding: 20px;
+        }
+
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .form-section h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .accounts-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .account-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .account-number {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .account-balance {
+            color: #28a745;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Cadastro de Conta</h1>
+            <p>Crie uma nova conta no sistema bancário</p>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">🏠 Transferências</a>
+                <a href="extrato.html" class="nav-link">📱 Extrato</a>
+                <a href="cadastro.html" class="nav-link">📝 Cadastro</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Nova Conta Bancária</h2>
+            <form class="cadastro-form" id="cadastroForm">
+                <div class="form-section">
+                    <h3>📋 Dados Pessoais</h3>
+                    
+                    <div class="form-group">
+                        <label for="nomeCompleto" class="required">Nome Completo</label>
+                        <input type="text" id="nomeCompleto" required placeholder="Digite seu nome completo">
+                        <div class="validation-error" id="nomeCompletoError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cpf" class="required">CPF</label>
+                        <input type="text" id="cpf" required placeholder="000.000.000-00" maxlength="14">
+                        <div class="validation-error" id="cpfError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dataNascimento" class="required">Data de Nascimento</label>
+                        <input type="text" id="dataNascimento" required placeholder="DD/MM/AAAA" maxlength="10">
+                        <div class="validation-error" id="dataNascimentoError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefone" class="required">Telefone</label>
+                        <input type="text" id="telefone" required placeholder="(11) 99999-9999" maxlength="15">
+                        <div class="validation-error" id="telefoneError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail (opcional)</label>
+                        <input type="email" id="email" placeholder="seu.email@exemplo.com">
+                        <div class="validation-error" id="emailError"></div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🏦 Dados da Conta</h3>
+                    
+                    <div class="form-group">
+                        <label for="numeroConta" class="required">Número da Conta</label>
+                        <input type="text" id="numeroConta" required placeholder="Ex: 22222" maxlength="10">
+                        <div class="validation-error" id="numeroContaError"></div>
+                        <div class="info-text">Escolha um número único para sua conta</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="saldoInicial">Saldo Inicial (R$)</label>
+                        <input type="number" id="saldoInicial" step="0.01" min="0" value="0" placeholder="0.00">
+                        <div class="validation-error" id="saldoInicialError"></div>
+                        <div class="info-text">Deixe 0 para começar sem saldo</div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">✅ Criar Conta</button>
+            </form>
+
+            <div class="loading" id="loading">
+                🔄 Criando conta...
+            </div>
+
+            <div class="result success" id="successResult"></div>
+            <div class="result error" id="errorResult"></div>
+        </div>
+
+        <!-- Lista de Contas Existentes -->
+        <div class="card">
+            <h2>👥 Contas Cadastradas</h2>
+            <div class="accounts-list" id="accountsList">
+                <div class="loading">Carregando contas...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+        
+     
+        function formatarCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            if (cpf.length <= 3) return cpf;
+            if (cpf.length <= 6) return cpf.replace(/(\d{3})(\d{0,3})/, '$1.$2');
+            if (cpf.length <= 9) return cpf.replace(/(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+        }
+
+        function formatarTelefone(telefone) {
+            telefone = telefone.replace(/\D/g, '');
+            if (telefone.length === 11) {
+                return telefone.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            } else {
+                return telefone.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+            }
+        }
+
+        function formatarData(data) {
+            data = data.replace(/\D/g, '');
+            if (data.length <= 2) {
+                return data;
+            } else if (data.length <= 4) {
+                return data.replace(/(\d{2})(\d{0,2})/, '$1/$2');
+            } else {
+                return data.replace(/(\d{2})(\d{2})(\d{0,4})/, '$1/$2/$3');
+            }
+        }
+
+      
+        function validarCPF(cpf) {
+            if (!cpf) return { valido: false, mensagem: 'CPF é obrigatório' };
+            
+            cpf = cpf.replace(/\D/g, '');
+            
+            if (cpf.length !== 11) {
+                return { valido: false, mensagem: 'CPF deve ter 11 dígitos' };
+            }
+            
+           
+            if (/^(\d)\1+$/.test(cpf)) {
+                return { valido: false, mensagem: 'CPF inválido' };
+            }
+            
+         
+            let soma = 0;
+            for (let i = 0; i < 9; i++) {
+                soma += parseInt(cpf.charAt(i)) * (10 - i);
+            }
+            let resto = 11 - (soma % 11);
+            let digito1 = resto >= 10 ? 0 : resto;
+            
+            if (digito1 !== parseInt(cpf.charAt(9))) {
+                return { valido: false, mensagem: 'CPF inválido' };
+            }
+            
+            soma = 0;
+            for (let i = 0; i < 10; i++) {
+                soma += parseInt(cpf.charAt(i)) * (11 - i);
+            }
+            resto = 11 - (soma % 11);
+            let digito2 = resto >= 10 ? 0 : resto;
+            
+            if (digito2 !== parseInt(cpf.charAt(10))) {
+                return { valido: false, mensagem: 'CPF inválido' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+        function validarDataNascimento(data) {
+            if (!data) return { valido: false, mensagem: 'Data de nascimento é obrigatória' };
+            
+            const regexData = /^\d{2}\/\d{2}\/\d{4}$/;
+            if (!regexData.test(data)) {
+                return { valido: false, mensagem: 'Formato deve ser DD/MM/AAAA' };
+            }
+            
+            const [dia, mes, ano] = data.split('/').map(Number);
+            const dataObj = new Date(ano, mes - 1, dia);
+            
+          
+            if (dataObj.getDate() !== dia || 
+                dataObj.getMonth() !== mes - 1 || 
+                dataObj.getFullYear() !== ano) {
+                return { valido: false, mensagem: 'Data de nascimento inválida' };
+            }
+            
+        
+            if (dataObj > new Date()) {
+                return { valido: false, mensagem: 'Data não pode ser futura' };
+            }
+            
+            
+            const idade = new Date().getFullYear() - ano;
+            if (idade < 18) {
+                return { valido: false, mensagem: 'Deve ter pelo menos 18 anos' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+        function validarTelefone(telefone) {
+            if (!telefone) return { valido: false, mensagem: 'Telefone é obrigatório' };
+            
+            telefone = telefone.replace(/\D/g, '');
+            
+            if (telefone.length < 10 || telefone.length > 11) {
+                return { valido: false, mensagem: 'Telefone deve ter 10 ou 11 dígitos' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+        function validarEmail(email) {
+            if (!email) return { valido: true, mensagem: '' }; 
+            
+            const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!regexEmail.test(email)) {
+                return { valido: false, mensagem: 'E-mail inválido' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+        function validarNumeroConta(numeroConta) {
+            if (!numeroConta) return { valido: false, mensagem: 'Número da conta é obrigatório' };
+            
+            if (!/^\d+$/.test(numeroConta)) {
+                return { valido: false, mensagem: 'Número da conta deve conter apenas números' };
+            }
+            
+            if (numeroConta.length < 3) {
+                return { valido: false, mensagem: 'Número da conta deve ter pelo menos 3 dígitos' };
+            }
+            
+            return { valido: true, mensagem: '' };
+        }
+
+      
+        async function carregarContas() {
+            try {
+                const response = await fetch(API_BASE + '/accounts');
+                const accounts = await response.json();
+                
+                const accountsList = document.getElementById('accountsList');
+                
+                if (accounts.length > 0) {
+                    accountsList.innerHTML = accounts.map(account => `
+                        <div class="account-item">
+                            <div class="account-number">${account.account_number}</div>
+                            <div><strong>${account.user_name}</strong></div>
+                            <div>CPF: ${account.cpf || 'Não cadastrado'}</div>
+                            <div class="account-balance">Saldo: R$ ${parseFloat(account.balance).toFixed(2)}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    accountsList.innerHTML = '<div style="text-align: center; color: #666;">Nenhuma conta cadastrada</div>';
+                }
+                
+            } catch (error) {
+                console.error('Erro ao carregar contas:', error);
+                document.getElementById('accountsList').innerHTML = '<div class="error">Erro ao carregar contas</div>';
+            }
+        }
+
+        
+        async function criarConta(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const loading = document.getElementById('loading');
+            const successResult = document.getElementById('successResult');
+            const errorResult = document.getElementById('errorResult');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            
+            document.querySelectorAll('.validation-error').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+           
+            const formData = {
+                account_number: document.getElementById('numeroConta').value,
+                user_name: document.getElementById('nomeCompleto').value,
+                cpf: document.getElementById('cpf').value,
+                data_nascimento: document.getElementById('dataNascimento').value,
+                telefone: document.getElementById('telefone').value,
+                email: document.getElementById('email').value,
+                saldo_inicial: parseFloat(document.getElementById('saldoInicial').value) || 0
+            };
+            
+       
+            const validacaoCPF = validarCPF(formData.cpf);
+            const validacaoData = validarDataNascimento(formData.data_nascimento);
+            const validacaoTelefone = validarTelefone(formData.telefone);
+            const validacaoEmail = validarEmail(formData.email);
+            const validacaoNumeroConta = validarNumeroConta(formData.account_number);
+            
+            let temErro = false;
+            
+            if (!formData.user_name) {
+                document.getElementById('nomeCompletoError').textContent = 'Nome completo é obrigatório';
+                document.getElementById('nomeCompletoError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (!validacaoCPF.valido) {
+                document.getElementById('cpfError').textContent = validacaoCPF.mensagem;
+                document.getElementById('cpfError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (!validacaoData.valido) {
+                document.getElementById('dataNascimentoError').textContent = validacaoData.mensagem;
+                document.getElementById('dataNascimentoError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (!validacaoTelefone.valido) {
+                document.getElementById('telefoneError').textContent = validacaoTelefone.mensagem;
+                document.getElementById('telefoneError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (!validacaoEmail.valido) {
+                document.getElementById('emailError').textContent = validacaoEmail.mensagem;
+                document.getElementById('emailError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (!validacaoNumeroConta.valido) {
+                document.getElementById('numeroContaError').textContent = validacaoNumeroConta.mensagem;
+                document.getElementById('numeroContaError').style.display = 'block';
+                temErro = true;
+            }
+            
+            if (temErro) {
+                return;
+            }
+            
+           
+            loading.style.display = 'block';
+            successResult.style.display = 'none';
+            errorResult.style.display = 'none';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch(API_BASE + '/api/transferencias/contas/cadastro', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    successResult.innerHTML = `
+                        <strong>✅ ${result.message}</strong>
+                        <div style="margin-top: 10px;">
+                            <div><strong>Conta:</strong> ${result.data.account_number}</div>
+                            <div><strong>Titular:</strong> ${result.data.user_name}</div>
+                            <div><strong>CPF:</strong> ${result.data.cpf}</div>
+                            <div><strong>Saldo Inicial:</strong> R$ ${parseFloat(result.data.saldo_inicial).toFixed(2)}</div>
+                        </div>
+                    `;
+                    successResult.style.display = 'block';
+                    
+                  
+                    form.reset();
+                    
+                    
+                    carregarContas();
+                } else {
+                    throw new Error(result.error);
+                }
+                
+            } catch (error) {
+                errorResult.innerHTML = `<strong>❌ Erro:</strong> ${error.message}`;
+                errorResult.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        }
+
+    
+        document.getElementById('cadastroForm').addEventListener('submit', criarConta);
+
+      
+        document.getElementById('cpf').addEventListener('input', function(e) {
+            this.value = formatarCPF(this.value);
+        });
+
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            this.value = formatarTelefone(this.value);
+        });
+
+        document.getElementById('dataNascimento').addEventListener('input', function(e) {
+            this.value = formatarData(this.value);
+        });
+
+       
+        carregarContas();
+    </script>
+</body>
+</html>
